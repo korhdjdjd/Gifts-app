@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эксклюзивные подарки</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #222);
+            margin: 0;
+            padding: 16px;
+        }
+        h2 { text-align: center; font-size: 20px; margin-bottom: 20px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #f1f1f1);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card img { width: 64px; height: 64px; margin: 0 auto 8px; object-fit: contain; }
+        .title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        .price { font-size: 13px; color: #e9a53b; margin-bottom: 10px; font-weight: bold; }
+        button {
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #fff);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🎁 Архивные подарки</h2>
+    <div class="grid" id="gift-list"></div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Ваш список удаленных подарков с ID и ценой
+        const gifts = [
+            { id: "5956217000635139069", name: "Мишка новогодний", price: 50 },
+            { id: "5922558454332916696", name: "Елка", price: 50 },
+            { id: "5800655655995968830", name: "Мишка белый", price: 50 },
+            { id: "5801108895304779062", name: "Сердце 8Марта", price: 50 },
+            { id: "5866352046986232958", name: "Мишка розовый", price: 50 },
+            { id: "5893356958802511476", name: "Мишка богач", price: 50 },
+            { id: "5935895822435615975", name: "Мишка клоун", price: 50 },
+            { id: "5969796561943660080", name: "Мишка Пасха", price: 50 },
+            { id: "5974210632977745012", name: "Мишка футбол", price: 50 },
+            { id: "6046178578163303744", name: "Мишка СВО", price: 50 },
+            { id: "6026193266406327981", name: "Мишка рукодельник", price: 50 }
+        ];
+
+        const container = document.getElementById('gift-list');
+
+        gifts.forEach(gift => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div>
+                    <div class="title">${gift.name}</div>
+                    <div class="price">⭐ ${gift.price} Stars</div>
+                </div>
+                <button onclick="buyGift('${gift.id}', '${gift.name}', ${gift.price})">Подарить</button>
+            `;
+            container.appendChild(card);
+        });
+
+        function buyGift(giftId, giftName, price) {
+            // Отправляем данные бэкенду для создания инвойса на звёзды
+            fetch('/create-invoice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ giftId, giftName, price, userId: tg.initDataUnsafe?.user?.id })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.invoiceLink) {
+                    tg.openInvoice(data.invoiceLink, (status) => {
+                        if (status === 'paid') {
+                            tg.showAlert('Подарком успешно поделились!');
+                        }
+                    });
+                } else {
+                    tg.showAlert('Ошибка создания счета');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
