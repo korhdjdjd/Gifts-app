@@ -1,0 +1,34 @@
+const express = require('express');
+const TelegramBot = = require('node-telegram-bot-api'); // или аналогичная библиотека
+const app = express();
+
+app.use(express.json());
+app.use(express.static('public')); // папка с вашим index.html
+
+// Эндпоинт для генерации счета на звездный подарок
+app.post('/create-invoice', async (req, res) => {
+    const { giftId, giftName, price, userId } = req.body;
+
+    try {
+        // Здесь вызывается метод Telegram Bot API для создания ссылки на оплату звёздами (Stars)
+        // В реальном проекте используется вызов /createInvoiceLink с параметрами товара типу StarGift
+        
+        // Пример структуры связи с Telegram API:
+        /*
+        const invoiceLink = await bot.createInvoiceLink({
+            title: `Подарок: ${giftName}`,
+            description: `Эксклюзивный удаленный подарок из архива`,
+            payload: `gift_${giftId}_to_${userId}`,
+            currency: 'XTR', // Валюта - Telegram Stars
+            prices: [{ label: giftName, amount: price }]
+        });
+        */
+
+        // Заглушка для примера ссылки:
+        res.json({ invoiceLink: "https://t.me/$invoice_example_link" });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+app.listen(3000, () => console.log('Business gift server started on port 3000'));
